@@ -1,0 +1,294 @@
+# 021
+# Type 1(첫 번째 타입) 또는 Type 2(두 번째 타입)가 결측인 행은 제외하세요.
+# 남은 행에서 (Type 1, Type 2) 조합별 행 수를 구하세요.
+# 가장 많이 등장한 조합의 행 수를 출력하세요. 조합명은 출력하지 않습니다.
+
+import pandas as pd
+df = pd.read_csv('/data/59808ef7.csv')
+
+# print(df.isna().sum())
+
+df = df.dropna(subset=['Type 1', 'Type 2'])
+# print(df.isna().sum())
+
+result = df.groupby(['Type 1', 'Type 2']).size().reset_index(name='size')
+print(result['size'].max())
+
+# 022
+# 각 행의 '수축기혈압(최고) : mmHg'에서 '이완기혈압(최저) : mmHg'를 빼세요.
+# 이 차이의 전체 평균을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/98337431.csv')
+
+df['diff'] = df['수축기혈압(최고) : mmHg'] - df['이완기혈압(최저) : mmHg']
+result = df['diff'].mean()
+
+print(round(result, 3))
+
+# 023
+# 측정나이 열의 값이 50 이상 59 이하인 행만 선택하세요. 50세와 59세도 포함합니다.
+# 선택한 행의 '신장 : cm' 열 평균을 소수점 셋째 자리까지 반올림해 출력하세요.
+
+import pandas as pd
+df =pd.read_csv('/data/22999924.csv')
+
+cond = (df['측정나이'] >= 50) & (df['측정나이'] <= 59)
+df = df[cond]
+
+result = df['신장 : cm'].mean()
+print(round(result, 3))
+
+# 024
+# '체중 : kg'를 키(m)의 제곱으로 나눈 값을 bmi 열에 저장하세요. 키는 '신장 : cm'를 100으로 나누어 구합니다.
+# '체지방율 : %' 값이 자신의 bmi보다 큰 행만 선택하고, 선택한 행의 '체중 : kg' 평균을 구하세요.
+# 결과를 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df =pd.read_csv('/data/2504f7ee.csv')
+
+df['신장 : cm'] = df['신장 : cm'] / 100
+
+df['bmi'] = df['체중 : kg'] / df['신장 : cm'] ** 2
+
+cond = df['체지방율 : %'] > df['bmi']
+df = df[cond]
+
+answer = df['체중 : kg'].mean()
+print(round(answer, 3))
+
+# 025
+# 측정회원성별의 'M'은 남성, 'F'는 여성입니다. 악력은 '악력D : kg' 열을 사용하세요.
+# 남성의 악력 평균에서 여성의 악력 평균을 뺀 값을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+# /data/d046baea.csv
+
+import pandas as pd
+df = pd.read_csv('/data/d046baea.csv')
+
+cond_M = df['측정회원성별'] == 'M' 
+cond_F = df['측정회원성별'] == 'F'
+
+df_M = df[cond_M]
+df_F = df[cond_F]
+
+answer_M = df_M['악력D : kg'].mean()
+answer_F = df_F['악력D : kg'].mean()
+
+answer = answer_M - answer_F
+print(round(answer, 3))
+
+# 026
+# 측정회원성별의 'M'은 남성, 'F'는 여성입니다. 횟수는 '교차윗몸일으키기 : 회' 열을 사용하세요.
+# 남성의 횟수 평균에서 여성의 횟수 평균을 뺀 값을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/8fbc2610.csv')
+
+cond_M = df['측정회원성별'] == 'M'
+cond_F = df['측정회원성별'] == 'F'
+
+df_M = df[cond_M]
+df_F = df[cond_F]
+
+answer_M = df_M['교차윗몸일으키기 : 회'].mean()
+answer_F = df_F['교차윗몸일으키기 : 회'].mean()
+
+answer = answer_M - answer_F
+print(round(answer, 3))
+
+# 027
+# HasCrCard=1(신용카드 보유)이고 IsActiveMember=1(활성 고객)인 행만 선택하세요.
+# 선택한 행의 Age(나이) 평균을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/2ad2d20e.csv")
+
+cond1 = df['HasCrCard'] == 1
+cond2 = df['IsActiveMember'] == 1
+
+df = df[cond1 & cond2]
+answer = df['Age'].mean()
+
+print(round(answer, 3))
+
+# 028
+# 전체 데이터의 Balance(잔액) 중앙값을 구하고, Balance가 그 중앙값 이상인 고객만 선택하세요.
+# 선택한 고객의 CreditScore(신용점수) 표본표준편차(ddof=1)를 구하세요.
+# 결과를 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/635bc280.csv")
+
+median = df['Balance'].median()
+
+cond = df['Balance'] >= median
+df = df[cond]
+
+answer = df['CreditScore'].std(ddof=1)
+print(round(answer, 3))
+
+# 029
+# bedrooms 의 빈도가 가장 높은 값을 가지는 데이터들의 price의 상위 10%와 하위 10%값의 차이를 구하여라
+
+import pandas as pd
+
+df = pd.read_csv("/data/b34af85e.csv")
+
+# 아래에 코드를 작성하세요.
+
+
+# print(df)
+# print(df["bedrooms"].sort_values())
+
+most_freq = df["bedrooms"].mode()
+
+answer = df.groupby("bedrooms")["price"]
+print(abs(answer.quantile(0.1) - answer.quantile(0.9))[most_freq].iloc[0])
+
+# 030
+# quality(품질 점수)가 8인 그룹과 3인 그룹에서 각 숫자형 열의 표본표준편차(ddof=1)를 구하세요.
+# 열마다 (quality=8 그룹의 표준편차) - (quality=3 그룹의 표준편차)를 계산하세요.
+# 계산값의 양수·음수 부호를 그대로 유지하며, 절댓값으로 비교하지 마세요.
+# 계산값의 최댓값에 해당하는 열 이름 하나만 출력하세요. 예를 들어 -5와 3 중에서는 3을 선택합니다.
+
+# /data/fb2029e4.csv
+
+import pandas as pd
+df = pd.read_csv('/data/fb2029e4.csv')
+
+cond8 = df['quality'] == 8
+cond3 = df['quality'] == 3
+
+df8 = df[cond8]
+df3 = df[cond3]
+
+num_cols = df.select_dtypes(include='number').columns
+answer = df8[num_cols].std(ddof=1) - df3[num_cols].std(ddof=1)
+print(answer)
+
+# 031
+# Risk(위험도 분류)별로 Score_A와 Score_B의 평균을 각각 구한 뒤, 집계 결과의 인덱스(Risk)를 오름차순으로 정렬하세요.
+# 정렬된 첫 번째 Risk에 해당하는 Score_A 평균을 소수점 셋째 자리까지 반올림해 출력하세요. 평균값으로 정렬하지 않습니다.
+
+# /data/5b267130.csv
+
+# 032
+# Date(날짜)에서 5월 기록만 선택하고, 연도별 Open(시가) 평균을 구하세요.
+# 집계 결과의 인덱스(연도)를 오름차순으로 정렬하세요. Open 평균값으로 정렬하지 않습니다.
+# 첫 번째 연도, 즉 가장 이른 연도의 Open 평균을 소수점 셋째 자리까지 반올림해 출력하세요.
+
+# /data/8ecef7ea.csv
+
+# 033
+# Tm(팀 코드)이 'TOR'인 선수의 Age(나이) 평균을 구하세요.
+# 결과를 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/d9294b63.csv",encoding='latin',sep=';')
+
+cond = df['Tm'] == 'TOR'
+filtered_df = df[cond]
+
+answer = round(filtered_df['Age'].mean(), 3)
+print(answer)
+
+# 034
+# 전체 데이터의 Age(나이) 최솟값을 구하고, Age가 그 값과 같은 선수만 선택하세요.
+# 선택한 선수 중 가장 많이 등장하는 Pos(포지션) 값을 문자열로 출력하세요. 최빈값은 하나라고 가정합니다.
+
+import pandas as pd
+df = pd.read_csv("/data/f0fc4ffa.csv",encoding='latin',sep=';')
+# print(df)
+
+cond = df['Age'] == df['Age'].min()
+filtered_df = df[cond]
+
+answer = filtered_df['Pos'].mode()[0]
+print(answer)
+
+# 035
+# 전체 데이터의 Age(나이) 최솟값을 구하고, Age가 그 값과 같은 선수만 선택하세요.
+# 선택한 선수 중 가장 많이 등장하는 Pos(포지션) 값을 문자열로 출력하세요. 최빈값은 하나라고 가정합니다.
+
+import pandas as pd
+df = pd.read_csv("/data/f0fc4ffa.csv",encoding='latin',sep=';')
+# print(df)
+
+cond = df['Age'] == df['Age'].min()
+filtered_df = df[cond]
+
+answer = filtered_df['Pos'].mode()[0]
+print(answer)
+
+# 036
+# Pos(포지션)별로 PTS(득점) 평균을 구하고, 평균이 작은 순서로 정렬하세요.
+# 세 번째 평균값을 반올림하여 소수점 아래 세 자리가 보이도록 출력하세요. 포지션명은 출력하지 않습니다.
+
+import pandas as pd
+df = pd.read_csv("/data/a72a027c.csv",encoding='latin',sep=';')
+
+# print(df.isna().sum())
+
+filtered_df = df.groupby('Pos')['PTS'].mean().sort_values(ascending=True)
+answer = round(filtered_df.iloc[2], 3)
+print(answer)
+
+# 037
+# Tm(팀 코드)별로 G(참여 경기 수)의 최댓값을 하나씩 구하세요.
+# 이 팀별 최댓값들의 평균을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/3188510b.csv",encoding='latin',sep=';')
+
+# print(df.isna().sum().sum())
+
+filtered_df = df.groupby('Tm')['G'].max()
+print(round(filtered_df.mean(), 3))
+
+# 038
+# Tm(팀 코드)이 'MIA'인 선수 중 Pos(포지션)가 'C' 또는 'PF'인 행만 선택하세요.
+# 선택한 행의 MP(출전 시간) 평균을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/0054808b.csv",encoding='latin',sep=';')
+
+# print(df.isna().sum().sum())
+
+cond1 = df['Tm'] == 'MIA'
+cond2 = df['Pos'] == 'C'
+cond3 = df['Pos'] == 'PF'
+
+filtered_df = df[cond1 & cond2 | cond3]['MP'].mean()
+print(round(filtered_df, 3))
+
+# 039
+# 전체 데이터의 G(참여 경기 수) 평균을 구하고, G가 그 평균의 1.5배 이상인 선수만 선택하세요.
+# 선택한 선수의 3P(3점슛) 열 평균을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/0161a281.csv",encoding='latin',sep=';')
+
+# print(df.isna().sum().sum())
+# print(df.columns)
+
+cond = df['G'] >= 1.5 * (df['G'].mean())
+filtered_df = df[cond]
+
+print(round(filtered_df['3P'].mean(), 3))
+
+# 040# 전체 Age(나이) 평균을 기준으로 Age가 평균 이상인 그룹과 미만인 그룹을 나누세요.
+# G(경기 수) 평균의 차이(이상 그룹 - 미만 그룹)를 소수점 셋째 자리까지 반올림해 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/2294035b.csv",encoding='latin',sep=';')
+
+# print(df.isna().sum().sum())
+
+cond1 = df['Age'] >= df['Age'].mean()
+cond2 = df['Age'] < df['Age'].mean()
+
+g1 = df[cond1]['G'].mean()
+g2 = df[cond2]['G'].mean()
+
+print(round(g1-g2, 3))
