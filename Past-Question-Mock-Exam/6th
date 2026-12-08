@@ -1,0 +1,145 @@
+""" 문제 · 분류
+건강 상태
+
+건강 상태(General_Health)를 Excellent, Fair, Good 중 하나로 예측하시오.
+
+평가 기준
+정확도(accuracy)
+높을수록 좋음 """
+
+import pandas as pd
+
+train = pd.read_csv('/data/3c591d0250_train.csv')
+test = pd.read_csv('/data/5d46cfd514_test.csv')
+
+# print(train.info(), test.info())
+# print(train.isna().sum(), test.isna().sum())
+# train -> Age_Category : 10개
+# test -> Skin_Cancer : 1개, Age_Category : 5개
+
+y_train = train['General_Health']
+X_train = train.drop(columns=['ID', 'General_Health'])
+test_id = test['ID']
+test = test.drop(columns=['ID'])
+
+cat_cols = X_train.select_dtypes(exclude='number').columns
+# print(cat_cols)
+
+data_concat = pd.concat([X_train, test])
+data_concat = pd.get_dummies(data_concat)
+X_train = data_concat[:len(X_train)]
+test = data_concat[len(X_train):]
+# print(X_train.shape, test.shape)
+
+from sklearn.ensemble import RandomForestClassifier
+# import sklearn.ensemble
+# print([x for x in dir(sklearn.ensemble) if 'RandomForest' in x])
+model = RandomForestClassifier(n_estimators=200, max_depth=10, min_samples_split=3, min_samples_leaf=3, random_state=42)
+model.fit(X_train, y_train)
+pred = model.predict(test)
+
+submit = pd.DataFrame({
+    'pred': pred
+})
+
+submit.to_csv('result.csv', index=False)
+# print(pd.read_csv('submit.csv').head())
+
+import sklearn.ensemble
+# print(help(RandomForestClassifier))
+
+
+
+
+""" 제3유형
+체중의 선형회귀 """
+
+""" 소문항
+01
+종속변수는 weight(체중), 독립변수는 age(나이)와 Cholesterol(콜레스테롤)이다. 데이터를 학습용·검증용으로 나누지 말고 전체 df를 사용하시오. 상수항(절편)을 포함한 다중선형회귀를 최소제곱법(OLS)으로 학습하시오. 모형이 체중의 변화를 얼마나 설명하는지 나타내는 결정계수(R-squared)를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+1번의 다중선형회귀모형에서 콜레스테롤(Cholesterol)의 회귀계수를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+1번 모형에서 age와 Cholesterol의 회귀계수가 모두 0이라는 귀무가설에 대한 모형 전체 F-검정의 p-value를 구하시오. 절편의 p-value가 아닙니다.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/a6af0f7094.csv')
+# print(df)
+
+formula = "weight ~ age + Cholesterol"
+
+import statsmodels.formula.api as smf
+model = smf.ols(formula=formula, data=df).fit()
+print(round(model.rsquared, 3))
+
+# print([x for x in dir(model) if 'rsq' in x])
+
+print(round(model.params['Cholesterol'], 3))
+print(round(model.f_pvalue, 3))
+# print(round(model.fvalue))
+# print(round(model.pvalues, 3))
+
+# print([x for x in dir(model) if 'value' in x])
+# print(help(model.f_pvalue))
+# print(help(model.fvalue))
+
+""" 제3유형
+심장질환 발생 확률 """
+
+""" 소문항
+01
+종속변수는 target(0/1), 독립변수는 age(나이), chol(콜레스테롤), sex(성별 코드), thalach(최대 심박수)이다. 전체 데이터로 상수항(절편)을 포함한 로지스틱 회귀를 학습하시오. target=1이 될 확률을 계산하는 모형이다. 규제 없이 최대우도로 적합하시오. 이 모형에서 나이가 한 살 증가할 때의 심장질환(target=1) 오즈비를 구하시오. 성별, 콜레스테롤, 최대 심박수는 같다고 가정한다.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+1번 모형에서 chol 회귀계수의 p-value를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+1번 모형에서 age=55, chol=240, sex=1, thalach=150일 때 target=1 예측확률을 구하시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/2e89887499.csv')
+
+import statsmodels.formula.api as smf
+
+formula = "target ~ age + chol + sex + thalach"
+
+model = smf.logit(formula=formula, data=df).fit()
+print(round(model.pvalues['chol'], 3))
+
+new_data = pd.DataFrame({
+    'age' : [55],
+    'chol' : [240],
+    'sex' : [1],
+    'thalach' : [150]
+})
+
+answer = model.predict(new_data)
+print(answer.iloc[0])
+
+
+# print(help(model))
+# import statsmodels
+# print(help(statsmodels.discrete.discrete_model))
+# print([x for x in dir(model) if not x.startswith('_')])
+# print([x for x in dir(str) if 'start' in x])
+# print(help(pd.DataFrame))
