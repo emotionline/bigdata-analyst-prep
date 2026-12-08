@@ -1,0 +1,705 @@
+# 087
+# video에서 영상명(videoname)이 같은 기록끼리 수집 시각(ct)을 비교해, 가장 최근에 수집한 기록을 영상마다 한 건씩 남기세요.
+# videoname 오름차순으로 정렬한 뒤, 세 번째 행의 viewcnt(조회 수)를 출력하세요.
+
+import pandas as pd
+video = pd.read_csv('/data/e491a6e1.csv')
+
+# print(video.info())
+# print(video)
+video['ct'] = pd.to_datetime(video['ct'])
+
+video = video.sort_values(by=['ct'], ascending=True)
+# print(video[['ct', 'videoname']])
+video = video.drop_duplicates(subset=['videoname'], keep='last')
+# print(video[['ct', 'videoname']])
+video = video.sort_values(by=['videoname'], ascending=True)
+
+print(video['viewcnt'].iloc[2])
+
+# print(help(pd.DataFrame.drop_duplicates))
+# AttributeError: 'DataFrameGroupBy' object has no attribute 'iloc'
+
+# 088
+# 같은 채널의 두 시간대 기록을 연결해 구독자 수가 얼마나 변했는지 살펴봅니다.
+# 1. channel에서 시작 기록은 ct가 2021-10-03 03:00 이상 04:00 미만인 행, 종료 기록은 2021-11-01 15:00 이상 16:00 미만인 행으로 고르세요.
+# 2. 양쪽에 모두 있는 channelid의 기록만 연결하세요. 연결한 표는 시작 기록의 원본 행 순서를 유지하세요.
+# 3. 종료 기록의 subcnt(구독자 수)에서 시작 기록의 subcnt를 뺀 값을 구독자 증가량으로 사용하세요. 연결한 표의 두 번째 행에서 구독자 증가량을 출력하세요.
+
+import pandas as pd
+channel =pd.read_csv('/data/dfba1852.csv')
+# print(channel)
+# print(channel['channelid'].value_counts())
+
+channel['ct'] = pd.to_datetime(channel['ct'])
+
+s_cond = (channel['ct'] >= '2021-10-03 03:00') & (channel['ct'] < '2021-10-03 04:00')
+f_cond = (channel['ct'] >= '2021-11-01 15:00') & (channel['ct'] < '2021-11-01 16:00')
+
+s_time = channel[s_cond] 
+f_time = channel[f_cond]
+
+result = pd.merge(left=s_time, right=f_time, how='inner', on='channelid')
+# print(result)
+
+result['subcnt_diff'] = result['subcnt_y'] - result['subcnt_x']
+print(result['channelname_x'].iloc[1])
+
+# result = pd.concat([s_time, f_time], ignore_index=True)
+# print(result)
+
+# check = result.groupby('channelid').size()
+# print(check)
+
+# print(help(pd.concat))
+# print(help(pd.merge))
+
+# 089
+# video 데이터를 ct(수집 시각) 오름차순, videoname(영상명) 오름차순으로 정렬하세요.
+# 정렬한 순서를 유지하면서 videoname별 첫 행만 남기세요.
+# 남은 결과의 첫 번째 ct를 YYYY-MM-DD 형식의 날짜로 출력하세요.
+
+import pandas as pd
+channel =pd.read_csv('/data/b3716a60.csv')
+video =pd.read_csv('/data/9f3158fb.csv')
+
+video['ct'] = pd.to_datetime(video['ct'])
+
+video = video.sort_values(by=['ct', 'videoname'], ascending=[True, True])
+video = video.drop_duplicates(subset= 'videoname', keep='first')
+result = video['ct'].iloc[0].strftime('%Y-%m-%d')
+print(result)
+
+# 090
+# video 데이터에서 ct(수집 시각)가 21:00 이상 22:00 미만인 행만 선택하세요.
+# videoname(영상명)별로 이 시간대의 가장 이른 ct를 가진 행을 하나씩 남기세요.
+# 남은 행을 viewcnt(조회 수)가 큰 순서로 정렬한 뒤, 두 번째 행의 videoname을 출력하세요.
+
+# /data/bea516c0.csvimport pandas as pd
+channel =pd.read_csv('/data/4715298b.csv')
+video =pd.read_csv('/data/bea516c0.csv')
+
+video['ct'] = pd.to_datetime(video['ct'])
+video['hour'] = video['ct'].dt.hour
+
+cond = (video['hour'] >= 21) & (video['hour'] < 22)
+video = video[cond]
+
+answer = video.sort_values(by=['ct'], ascending=True).drop_duplicates(subset='videoname', keep='first')
+result = answer.sort_values(by=['viewcnt'], ascending=False).iloc[1]
+print(result['videoname'])
+
+# 091
+# video 데이터에서 ct(수집 시각)가 2021-11-01 00:00:00 이상 2021-11-01 15:00:00 이하인 행만 선택하세요.
+# videoname(영상명)별로 기간 내 viewcnt(조회 수)의 최댓값에서 최솟값을 뺀 증가량을 구하세요.
+# videoname 오름차순으로 정렬한 뒤 첫 번째 영상의 증가량을 출력하세요.
+
+import pandas as pd
+channel =pd.read_csv('/data/633069e3.csv')
+video =pd.read_csv('/data/b4349d8f.csv')
+
+video['ct'] = pd.to_datetime(video['ct'])
+
+cond = (video['ct'] >= "2021-11-01 00:00:00") & (video['ct'] <= "2021-11-01 15:00:00")
+video = video[cond]
+
+g = video.groupby('videoname')['viewcnt']
+diff = g.max() - g.min()
+print(diff.sort_index().iloc[0])
+
+# 092
+# video 데이터에서 모든 열의 값이 같은 행들을 찾으세요. 같은 행이 반복되면 첫 행을 제외한 나머지 행만 선택하세요.
+# 원본 행 순서를 유지한 채, 선택한 행 중 두 번째 행의 videopk(영상 ID)를 출력하세요.
+
+import pandas as pd
+video = pd.read_csv('/data/fd2ffc64.csv')
+# print(video)
+
+cond = video.duplicated(keep='first')
+result = video[cond]
+
+print(result['videopk'].iloc[1])
+
+# print(help(pd.DataFrame.drop_duplicates))
+# print(help(pd.DataFrame.duplicated))
+
+# 093
+# Years 열의 문자열을 '-'로 나누어 리스트를 만드세요. 각 원소의 문자 수가 모두 4인 행만 남기세요.
+# 리스트의 원소 개수가 4여야 한다는 뜻은 아닙니다. 예: '2002-2006'은 남기고, '2002-06'은 제외합니다.
+# 남은 행 중 Country(국가)가 'Yugoslavia'(유고슬라비아)이고 출전 연도 항목이 두 개인 행 수를 출력하세요.
+
+import pandas as pd
+df= pd.read_csv('/data/e36a524a.csv')
+
+list = df['Years'].str.split('-')
+
+cond1 = list.apply(lambda x: all(len(i) == 4 for i in x))
+df = df[cond1]
+
+cond2 = df['Country'] == 'Yugoslavia'
+cond3 = list.str.len() == 2
+df = df[cond2 & cond3]
+print(len(df))
+
+# 094
+# 하루 대여 건수와 평균 이동거리를 기준으로 날짜를 고르세요.
+# 1. 대여일자별로 이용건수 합계와 이동거리 평균을 구하세요. 집계표는 날짜당 한 행입니다.
+# 2. 집계표에서 이용건수 합계들의 평균과 이동거리 평균들의 중앙값을 구하세요.
+# 3. 이용건수 합계와 이동거리 평균이 각각 2번의 기준 이상인 날짜만 남기세요.
+# 4. 이용건수 합계가 큰 순으로 정렬하고, 합계가 같으면 대여일자가 이른 날짜를 먼저 두세요. 세 번째 행의 날짜를 YYYY-MM-DD로 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/7f100657.csv')
+
+result = df.groupby('대여일자').agg(
+    이용건수합계평균 = ('이용건수', 'sum'),
+    이동거리평균중앙 = ('이동거리', 'mean')
+)
+
+# print(result)
+
+mean = result['이용건수합계평균'].mean()
+median = result['이동거리평균중앙'].median()
+
+cond1 = result['이용건수합계평균'] >= mean
+cond2 = result['이동거리평균중앙'] >= median
+
+result = result[cond1 & cond2].sort_values(by=['이용건수합계평균', '대여일자'], ascending=[False, True])
+print(result.index[2])
+
+# 095
+# 요일마다 가장 많이 이용된 대여소를 찾아 비교합니다.
+# 1. 대여일자를 날짜로 바꾸고 Monday, Tuesday 같은 영어 요일명(day_name)을 구하세요. 요일과 대여소번호 조합별로 행을 세세요.
+# 2. 요일마다 행 수가 가장 많은 대여소를 하나씩 고르세요. 행 수가 같으면 대여소번호가 작은 곳을 고르세요.
+# 3. 고른 대여소들을 영어 요일명의 사전순 내림차순으로 정렬하세요. 달력의 요일 순서가 아닙니다. 세 번째 행의 대여소번호를 출력하세요. 요일명은 출력하지 않습니다.
+#
+# /data/884536f6.csv
+
+import pandas as pd
+df =pd.read_csv('/data/884536f6.csv')
+
+df['대여일자'] = pd.to_datetime(df['대여일자'])
+df['day_name'] = df['대여일자'].dt.day_name()
+answer = df.groupby(['day_name', '대여소번호']).size().reset_index(name='cnt').sort_values(by=['day_name', 'cnt', '대여소번호'], ascending=[False, False, True])
+result = answer.drop_duplicates('day_name')['day_name'].iloc[2]
+print(result)
+
+# 🦀 reset_index(name=새로운 컬럼명)을 활용했다면 문제를 굉장히 깔끔하게 풀 수 있었다.
+# 🦀 reset_index를 진행하기 전에는, day_name, 대여소 번호가 multiindex.
+# 🦀 reset_index를 진행한 후에는, day_name, 대여소 번호, cnt가 일반 columns
+# 🦀 df.groupby 매개변수에 as_index=False를 활용하면, 처음부터 일반 columns으로 나온다.
+
+# 096
+# 연령대코드별로 대여구분코드가 '일일권' 또는 '일일권(비회원)'인 행 수를 구하세요.
+# 이 행 수를 해당 연령대의 전체 행 수로 나눈 비율을 구하세요.
+# 연령대별 비율 중 가장 큰 값을 소수점 셋째 자리까지 반올림하여 출력하세요. 백분율로 바꾸지 않습니다.
+
+import pandas as pd
+df =pd.read_csv('/data/3d1e2bec.csv')
+
+Den = df.groupby('연령대코드').size()
+# print(Den)
+
+cond = df['대여구분코드'].isin(['일일권', '일일권(비회원)'])
+Num = df[cond].groupby(['연령대코드']).size()
+# print(Num)
+
+result = Num / Den
+print(round(result.max(), 3))
+
+# 🦀 isin()
+
+# 097
+# 평일 아침에는 시간대별로 어느 자전거 대여소가 많이 이용되는지 살펴봅니다.
+# 1. 대여일자가 월요일~금요일이고 대여시간이 6, 7, 8 중 하나인 행만 고르세요.
+# 2. 고른 자료에서 대여시간과 대여소번호가 같은 행의 수를 세어 이용 횟수로 사용하세요. 이용건수 열을 더하지 않습니다.
+# 3. 6시·7시·8시 각각에서 이용 횟수가 많은 대여소를 3곳씩 고르세요. 고른 대여소를 대여시간 내림차순, 이용 횟수 내림차순으로 정렬하고 두 번째 행의 이용 횟수를 출력하세요.
+
+import pandas as pd
+df =pd.read_csv('/data/fde89be1.csv')
+
+df['대여일자'] = pd.to_datetime(df['대여일자'])
+df['day_num'] = df['대여일자'].dt.dayofweek
+cols1 = [0, 1, 2, 3, 4]
+cols2 = [6, 7, 8]
+
+cond1 = df['day_num'].isin(cols1)
+cond2 = df['대여시간'].isin(cols2)
+
+df = df[cond1 & cond2]
+
+result = df.groupby(['대여시간', '대여소번호']).size().reset_index(name='이용 횟수')
+result = result.sort_values(by=['대여시간', '이용 횟수'], ascending=[False, False]).groupby('대여시간').head(3)
+print(result['이용 횟수'].iloc[1])
+
+# TypeError: 'Series' object is not callable
+# groupby().nlargest(), groupby().sort_values().head()
+
+# 098
+# 1. 행복랭킹이 20 이하인 행만 선택하세요. 점수 열은 행복점수입니다.
+# 2. 선택한 행에서 년도별 상대GDP 중앙값을 구하고, 상대GDP가 자기 년도의 중앙값 이상인 행만 남기세요.
+# 3. 년도 오름차순, 점수 내림차순으로 정렬해 두 번째 나라명을 출력하세요.
+
+# /data/39a6843f.csvdata_path = '/data/39a6843f.csv'
+
+import pandas as pd
+df = pd.read_csv(data_path)
+
+# print(df.columns)
+
+cond = df['행복랭킹'] <= 20
+df = df[cond]
+
+df['median'] = df.groupby('년도')['상대GDP'].transform('median')
+
+cond2 = df['상대GDP'] >= df['median']
+df = df[cond2].sort_values(by=['년도', '점수'], ascending=[True, False])
+print(df['나라명'].iloc[1])
+
+# ValueError: Can only compare identically-labeled Series objects
+
+# 099
+# 2019년 자료에서 숫자형 열들이 서로 얼마나 관련 있는지 피어슨 상관계수로 살펴봅니다. 점수 열은 행복점수입니다.
+# 서로 다른 열 두 개의 조합마다 상관계수를 한 번씩만 구하세요. 예를 들어 A와 B를 비교했다면 B와 A는 따로 세지 않습니다. 원본 열 순서가 앞선 열을 v1, 뒤의 열을 v2로 둡니다.
+# 절댓값이 아니라 상관계수 자체가 큰 순으로 나열하세요. 결측 상관계수는 맨 뒤에 둡니다. 세 번째 조합의 v1 열 이름을 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/82d5d5bf.csv',encoding='utf-8')
+
+cond = df['년도'] == 2019
+df = df[cond]
+
+cols = df.select_dtypes(include='number').columns
+# print(cols)
+
+result = df[cols].corr() 
+
+import numpy as np
+
+mask = np.triu(np.ones(result.shape, dtype=bool), k=1)
+# print(mask)
+result = result.where(mask)
+result = result.stack().reset_index(name='corr').sort_values(by='corr', ascending=False, na_position='last')
+print(result['level_0'].values[2])
+
+# 발생했었던 오류
+# ValueError: Boolean array expected for the condition, not float64
+# print(help(pd.DataFrame.sort_values))
+
+# 100
+# 점수 열은 행복점수, 년도 열은 조사 연도입니다. 년도별로 점수가 낮은 행을 5개씩 선택하세요.
+# 선택한 행의 점수 평균을 년도별로 구한 뒤, 집계 결과의 인덱스(년도)를 오름차순으로 정렬하세요.
+# 정렬된 두 번째 년도에 해당하는 점수 평균을 소수점 셋째 자리까지 반올림해 출력하세요. 평균값으로 정렬하지 않습니다.
+
+import pandas as pd
+df =pd.read_csv('/data/66b51e77.csv',encoding='utf-8')
+
+df = df.sort_values(by='점수', ascending=False)
+
+answer = df.groupby('년도').tail(5)
+
+result = answer.groupby('년도')['점수'].mean().sort_index()
+print(round(result.iloc[1], 3))
+
+# 발생했었던 오류 정리
+# AttributeError: 'SeriesGroupBy' object has no attribute 'sort_values'
+
+# 101
+# 2019년 국가별 기록만 사용해 상대GDP 수준에 따른 행복점수 차이를 살펴봅니다. 행복점수는 '점수' 열이며 '행복랭킹'이 아닙니다.
+# 2019년 전체 상대GDP 평균을 구하세요. 상대GDP가 그 평균 이상인 나라와 평균 이하인 나라를 나누어 행복점수 평균을 각각 구하세요. 상대GDP가 평균과 같은 나라는 두 그룹에 모두 넣으세요.
+# 이상 그룹의 평균 행복점수에서 이하 그룹의 평균 행복점수를 뺀 값을 소수점 셋째 자리까지 반올림해 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/154d43e5.csv',encoding='utf-8')
+
+# print(df)
+# df = df.dropna()
+# print(df)
+# print(df.isna().sum())
+
+cond1 = df['년도'] == 2019
+df = df[cond1]
+# print(df)
+mean = df['상대GDP'].mean()
+# print(df['상대GDP'].isna().sum())
+# print(mean)
+
+cond2 = df['상대GDP'] >= mean
+cond3 = df['상대GDP'] <= mean
+
+# print(cond2.sum())
+# print(cond3.sum())
+
+g1 = df[cond2]['점수'].mean()
+g2 = df[cond3]['점수'].mean()
+
+print(round(g1 - g2, 3))
+
+# 🦀 '2019' != 2019, Empty
+# line 26, 27 ['상대GDP'] -> ['점수']
+# 실제 시험 문제를 풀이할 때도 다시 검토하면서 면밀하게 파악 필요!
+
+# 102
+# 년도별로 '부패에 대한인식' 값이 높은 행을 20개씩 선택하세요.
+# 선택한 행의 '부패에 대한인식' 평균을 년도별로 구한 뒤, 집계 결과의 인덱스(년도)를 내림차순으로 정렬하세요.
+# 정렬된 두 번째 년도에 해당하는 평균값을 소수점 셋째 자리까지 반올림해 출력하세요. 평균값으로 정렬하지 않습니다.
+
+import pandas as pd
+df =pd.read_csv('/data/e334a858.csv',encoding='utf-8')
+
+df = df.sort_values(by=['부패에 대한인식'], ascending=False)
+
+result = df.groupby('년도').head(20)
+
+result = result.groupby('년도')['부패에 대한인식'].mean().sort_index(ascending=False).reset_index()
+
+print(round(result.iloc[1, 1], 3))
+
+# 103
+# 년도 열이 2018인 기록과 2019인 기록을 나라명으로 연결하세요. 두 해 모두 기록이 있는 나라만 비교합니다.
+# 2018년 행복랭킹이 50 이하이고 같은 나라의 2019년 행복랭킹이 50 초과인 나라의 수를 출력하세요.
+
+import pandas as pd
+df =pd.read_csv('/data/3707c120.csv',encoding='utf-8')
+
+cond2 = (df['년도'] == 2018) & (df['행복랭킹'] <= 50)
+cond3 = (df['년도'] == 2019) & (df['행복랭킹'] > 50)
+
+df2 = df[cond2]['나라명'].unique().tolist()
+df3 = df[cond3]['나라명'].unique().tolist()
+
+answer = set(df2) & set(df3)
+print(len(answer))
+
+# 104
+# 전체 데이터의 Temperature(기온) 평균을 구하고, Temperature가 그 평균 이상인 행만 선택하세요.
+# Temperature 오름차순으로 정렬하세요. 기온이 같으면 원본 행 순서를 유지하세요.
+# 네 번째 행의 Humidity(습도)를 출력하세요.
+
+import pandas as pd
+df= pd.read_csv('/data/8b5bfb95.csv')
+
+mean = df['Temperature'].mean()
+
+cond = df['Temperature'] >= mean
+df = df[cond].sort_values(by='Temperature', ascending=True, kind='mergesort')
+
+print(df['Humidity'].iloc[3])
+
+# kind = 'mergesort'
+
+# 105
+# 전체 데이터의 Temperature(기온) 중앙값을 구하고, Temperature가 그 중앙값 이상인 행만 선택하세요.
+# Temperature 오름차순으로 정렬하세요. 기온이 같으면 원본 행 순서를 유지하세요.
+# 네 번째 행의 Humidity(습도)를 출력하세요.
+
+# /data/14508d83.csv
+
+import pandas as pd
+df = pd.read_csv('/data/14508d83.csv')
+
+median = df['Temperature'].median()
+
+cond = df['Temperature'] >= median
+df = df[cond].reset_index().sort_values(by='Temperature', ascending=True, kind='mergest')
+# print(df)
+print(df['Humidity'].iloc[3])
+
+# 106
+# 포켓몬의 두 번째 타입을 나타내는 Type 2 열에서 결측치를 제외하고 가장 많이 나오는 값을 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/3c3100c9.csv')
+
+df = df.dropna(subset=['Type 2'])
+print(df['Type 2'].value_counts().idxmax())
+
+# 107
+# 대상 열: 'HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'
+# 열 간 상관계수의 절댓값을 구하세요. 자기 자신과 대칭 중복 쌍은 제외하고, 원본에서 앞선 열을 첫 변수로 두세요.
+# 절댓값이 가장 큰 쌍을 고르세요. 동률이면 첫 변수명, 둘째 변수명 오름차순으로 첫 쌍을 선택하세요.
+# 선택한 쌍의 두 번째 변수명을 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/2c30e8a5.csv')
+# print(df.info())
+
+cols = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed']
+table = df[cols].corr()
+# print(table)
+
+import numpy as np
+mask = np.triu(np.ones(table.shape, dtype=bool), k=1)
+# print(mask)
+result = table.where(mask).stack().reset_index(name='corr').sort_values(by=['corr', 'level_0', 'level_1'], ascending=[False, True, True])
+print(result.values[0][1])
+
+# print(help(np.triu))
+# print(help(np.where))
+# np.ones(table.shape, k=1), np.ones_like(table, k=1)
+
+# 108
+# Type 1과 Type 2가 모두 있는 포켓몬 중, 두 타입의 조합이 자료 전체에서 한 번만 나온 포켓몬을 찾습니다.
+# 두 열의 값이 각각 같아야 같은 조합입니다. 한 번만 등장했는지는 세대별이 아니라 전체 자료에서 판단하세요.
+# 그렇게 고른 포켓몬을 Generation별로 센 뒤, 결과에 남은 세대 번호 중 가장 작은 세대의 행 수를 출력하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/4fd05aed.csv')
+
+df = df.dropna(subset=['Type 1', 'Type 2'])
+df['size'] = df.groupby(['Type 1', 'Type 2']).transform('size')
+
+# 🦀 what is difference about df.groupby(['Type 1', 'Type 2']).size()
+
+# print(df)
+
+cond = df['size'] == 1
+result = df[cond]
+# print(result)
+
+result = result.sort_values(by=['Generation'], ascending=True)
+answer = result.groupby('Generation').size().reset_index(name='size')
+
+print(answer['size'].iloc[0])
+
+# 109
+# 측정나이를 10살 단위로 나누어 연령대를 만드세요. 예를 들어 20~29세는 20대, 30~39세는 30대입니다.
+# 연령대별 인원수를 구하고, 가장 많은 인원수를 출력하세요.
+
+import pandas as pd
+df =pd.read_csv('/data/ec4d67d6.csv')
+
+# print(df['측정나이'].min())
+# print(df['측정나이'].max())
+
+bins = [0, 10, 20, 30, 40, 50, 60, 70]
+labels = ['0~10', '10대', '20대', '30대', '40대', '50대', '60대']
+
+df['연령대'] = pd.cut(x=df['측정나이'], bins=bins, labels=labels, right=False)
+
+result = df.groupby('연령대').size().max()
+print(result)
+
+# ValueError: bins must increase monotonically.
+# what is difference about .size vs .count
+
+# 110
+# 측정나이를 10살 단위 연령대로 바꾸세요. 예를 들어 20~29세는 20대, 30~39세는 30대입니다.
+# 연령대와 등급 조합별 행 수를 구하세요.
+# 집계표를 연령대 열 오름차순으로 정렬하고, 같은 연령대 안에서는 등급 열 오름차순으로 정렬하세요. 행 수로 정렬하지 않습니다.
+# 정렬된 두 번째 조합에 해당하는 행 수를 출력하세요.
+
+# /data/fa582524.csv
+
+import pandas as pd
+df = pd.read_csv("/data/fa582524.csv")
+
+bins = [0, 10, 20, 30, 40, 50, 60, 70]
+labels = ['0~10대', '10대', '20대', '30대', '40대', '50대', '60대']
+
+df['연령대'] = pd.cut(x=df['측정나이'], bins=bins, labels=labels, right=False)
+
+result = df.groupby(['연령대', '등급'], observed=True).size().reset_index().sort_values(by=['연령대', '등급'], ascending=[True, True])
+
+print(result[0].iloc[1])
+
+# print(help(pd.cut))
+# default right=True (] right=False [)
+# observed=True
+
+# print(help(pd.DataFrame.groupby))
+
+# 111
+# 측정회원성별이 'F'인 여성의 행만 선택하세요.
+# 등급이 'A'인 그룹과 'D'인 그룹의 '체중 : kg' 평균을 각각 구하세요.
+# 큰 평균에서 작은 평균을 뺀 값을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df =pd.read_csv('/data/d0447611.csv')
+
+cond1 = df['측정회원성별'] == 'F'
+df = df[cond1]
+
+cond2 = df['등급'] == 'A' 
+cond3 = df['등급'] == 'D'
+
+mean_A = df[cond2]['체중 : kg'].mean()
+mean_D = df[cond3]['체중 : kg'].mean()
+
+print(round(abs(mean_A - mean_D), 3))
+
+# 112
+# '체중 : kg'를 키(m)의 제곱으로 나눈 값을 bmi 열에 저장하세요. 키는 '신장 : cm'를 100으로 나누어 구합니다.
+# 측정회원성별이 'M'인 남성의 bmi 평균을 구하세요.
+# 결과를 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+import pandas as pd
+df =pd.read_csv('/data/55b75f1f.csv')
+
+df['신장 : cm'] = df['신장 : cm'] / 100
+df['bmi'] = df['체중 : kg'] / df['신장 : cm'] ** 2
+
+cond = df['측정회원성별'] == 'M'
+df = df[cond]
+
+result = df['bmi'].mean()
+print(round(result, 3))
+
+# 113
+# 수영동강수 열의 최댓값과 같은 행을 모두 찾으세요.
+# 이 중 원본 행 순서에서 가장 먼저 나온 행의 time(측정 시각)을 문자열 그대로 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/4b719da2.csv")
+
+# print(df.info())
+# print(df.head(3))
+
+# df['time'] = pd.to_datetime(df['time'])
+# print(df.head(3))
+
+max = df['수영동강수'].max()
+cond = df['수영동강수'] == max
+df = df[cond].reset_index()
+
+print(df['time'].iloc[0])
+
+# 114
+# 각 행의 수축기혈압에서 이완기혈압을 뺀 값을 혈압차 열에 저장하세요.
+# '연령대코드(5세단위)'별 혈압차의 표본분산(ddof=1)을 구하고, 분산이 작은 순서로 정렬하세요.
+# 두 번째 분산값을 소수점 셋째 자리까지 반올림하여 출력하세요. 연령대 코드는 출력하지 않습니다.
+
+import pandas as pd
+df = pd.read_csv("/data/3557b261.csv")
+# print(df.columns)
+df['diff'] = df['수축기혈압'] - df['이완기혈압']
+
+result = df.groupby('연령대코드(5세단위)')['diff'].var(ddof=1).reset_index().sort_values(by='diff', ascending=True)
+print(round(result['diff'].iloc[1], 3))
+
+# 115
+# 전체 데이터의 Annual_Premium(연 보험료) 중앙값을 먼저 구하세요.
+# Vehicle_Age(차량 연령 구간)가 '> 2 Years'이고 Annual_Premium이 앞서 구한 전체 중앙값 이상인 행만 선택하세요.
+# 선택한 행의 Vintage 평균을 소수점 셋째 자리까지 반올림하여 출력하세요.
+
+# /data/80a7c0eb.csv
+
+import pandas as pd
+df = pd.read_csv('/data/80a7c0eb.csv')
+
+median = df['Annual_Premium'].median()
+
+cond = (df['Vehicle_Age'] == '> 2 Years') & (df['Annual_Premium'] >= median)
+df = df[cond]
+
+answer = df['Vintage'].mean()
+print(round(answer, 3))
+
+# 116
+# 휴대전화 가격대별로 가장 흔한 CPU 코어 수를 살펴봅니다.
+# 1. price_range(가격대 코드)와 n_cores(CPU 코어 수) 조합마다 행을 세세요.
+# 2. 가격대마다 행 수가 가장 많은 코어 수를 하나씩 고르세요. 행 수가 같으면 코어 수가 큰 쪽을 고르세요.
+# 3. 고른 조합을 price_range 코드 오름차순으로 정렬하세요. 세 번째 조합의 행 수를 출력하세요. 가격대나 코어 수는 출력하지 않습니다.
+
+import pandas as pd
+df = pd.read_csv("/data/d487a02f.csv")
+
+result = df.groupby(['price_range', 'n_cores']).size().reset_index(name='size')
+# print(result)
+result = result.sort_values(by=['size', 'n_cores'], ascending=[False, False])
+# print(result)
+result = result.groupby('price_range').head(1).reset_index()
+# print(result)
+result = result.sort_values(by='price_range', ascending=True)
+
+print(result['size'].iloc[2])
+
+# pandas의 가장 매력적인 부분은, 인간의 직관에 따르면 grop
+
+# 117
+# price_range(가격대 코드)가 3인 행만 선택하고, price_range를 제외한 숫자형 열 사이의 피어슨 상관계수를 구하세요.
+# 자기 자신과의 조합은 제외하고, 같은 변수쌍은 한 번만 남기세요. 원본 열 순서가 앞선 열을 첫 번째 열로 둡니다.
+# 상관계수 내림차순으로 정렬한 뒤 두 번째 변수쌍의 첫 번째 열 이름을 출력하세요. 절댓값은 취하지 않습니다.
+
+import pandas as pd
+df = pd.read_csv("/data/4f50fd03.csv")
+# print(len(df))
+
+cond = df['price_range'] == 3
+# print(cond.sum())
+df = df[cond].drop(columns='price_range')
+
+cols = df.select_dtypes(include='number').columns
+# print(cols.info())
+
+result = df[cols].corr()
+# print(result)
+
+import numpy as np
+
+mask = np.triu(np.ones(result.shape), k=1).astype(bool)
+answer = result.where(mask).stack().sort_values(ascending=False)
+print(answer.index[1][0])
+
+# print(result)
+
+# print(help(np.triu))
+
+# print(help(pd.DataFrame.drop))
+# print(help(pd.DataFrame.corr))
+# select_dtypes는 DataFrame 자체를 반환한다. .columns 속성을 활용해줘야 한다.
+
+# 118
+# 흡연자와 비흡연자의 의료비를 따로 비교합니다. smoker가 'yes'면 흡연, 'no'면 비흡연입니다.
+# 1. 각 그룹에서 charges(의료비)의 90백분위수를 따로 구하세요.
+# 2. 각 그룹에서 그 그룹의 90백분위수 이상을 쓴 사람만 남기고, 고른 사람들의 의료비 평균을 각각 구하세요. 경계값과 같은 행도 포함합니다.
+# 3. 흡연 그룹의 평균에서 비흡연 그룹의 평균을 뺀 값을 소수점 셋째 자리까지 반올림해 출력하세요.
+
+import pandas as pd
+df = pd.read_csv("/data/4a61cefb.csv")
+
+cond_y = df['smoker'] == 'yes'
+cond_n = df['smoker'] == 'no'
+
+df_y = df[cond_y]
+df_n = df[cond_n]
+
+y90 = df_y['charges'].quantile(0.9)
+n90 = df_n['charges'].quantile(0.9)
+
+# print(y90, n90)
+
+y_cond = df_y['charges'] >= y90
+n_cond = df_n['charges'] >= n90
+
+y_df = df_y[y_cond]['charges'].mean()
+n_df = df_n[n_cond]['charges'].mean()
+
+print(round(y_df - n_df, 3))
+
+# 119
+# Sex(성별)가 'M'(남성)인 행만 선택하세요.
+# Age(나이)를 10살 단위 연령대로 나누세요. 예: 10~19세, 20~29세. 데이터에 없는 연령대는 만들지 않습니다.
+# 연령대별 Na_to_K 평균을 구한 뒤, 집계 결과의 인덱스(연령대)를 오름차순으로 정렬하세요.
+# 정렬된 두 번째 연령대에 해당하는 Na_to_K 평균을 소수점 셋째 자리까지 반올림해 출력하세요. 평균값으로 정렬하지 않습니다.
+
+# /data/74bb6038.csv
+
+import pandas as pd
+df = pd.read_csv('/data/74bb6038.csv')
+
+cond = df['Sex'] == 'M'
+df = df[cond]
+
+# print(df['Age'].max(),df['Age'].min())
+
+bins = [10, 20, 30, 40, 50, 60, 70, 80]
+labels = ['10대', '20대', '30대', '40대', '50대', '60대', '70대']
+df['연령대'] = pd.cut(df['Age'], bins=bins, labels=labels, right=False)
+
+result = df.groupby('연령대')['Na_to_K'].mean().sort_index()
+# print(result)
+print(round(result.iloc[1], 3))
+
+# print(help(pd.cut))
+# 'right = False' 굉장히 중요한 문제의 조건입니다.
