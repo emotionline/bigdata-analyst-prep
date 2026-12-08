@@ -1,0 +1,145 @@
+""" 제1유형
+영상의 조회 수와 좋아요 수
+Keyword는 검색 키워드이다. """
+
+""" 소문항
+01
+영상마다 조회 수 1,000회당 좋아요 수를 Likes / Views × 1,000으로 계산하시오. Views가 전체 조회 수의 중앙값 이상인 영상으로 범위를 좁힌 뒤, Keyword별로 조회 수 1,000회당 좋아요 수의 중앙값을 구하시오. 중앙값이 가장 큰 Keyword 값을 쓰시오. 동률은 없다.문자열
+·
+3점
+
+
+02
+조회 수가 전체 조회 수의 중앙값 이상인 영상에서 1번 답과 같은 검색 키워드(Keyword)의 영상만 사용하시오. 이 영상들의 조회 수 1,000회당 좋아요 수의 중앙값을 쓰시오.반올림하여 소수점 셋째 자리
+·
+3점
+
+
+03
+전체 영상의 조회 수 1,000회당 좋아요 수에서 75백분위수를 구하시오. 전체 영상 중 Keyword가 1번 답과 같고 조회 수 1,000회당 좋아요 수가 이 기준 이상인 영상은 몇 개인가?정수
+·
+4점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/2b3cd0566f.csv')
+# print(df)
+
+df['like_rate'] = df['Likes'] / df['Views'] * 1000
+
+median = df['Views'].median()
+cond = df['Views'] >= median
+df_1 = df[cond]
+# print(df_1)
+
+result_1 = df_1.groupby('Keyword')['like_rate'].median().idxmax()
+print(result_1)
+
+# 2번 문제
+# print(df_1['Keyword'])
+
+cond2 = df_1['Keyword'] == result_1
+df_2 = df_1[cond2]
+
+result_2 = df_2['like_rate'].median()
+print(round(result_2, 3))
+
+# 3번 문제
+
+q75 = df['like_rate'].quantile(0.75)
+
+cond3 = df['Keyword'] == result_1
+cond4 = df['like_rate'] >= q75
+
+df_3 = df[cond3 & cond4]
+print(len(df_3))
+# print((cond3 & cond4).sum())
+
+""" 제3유형
+표본 신장
+표본으로 뽑은 사람들의 키(height)로 전체 사람의 평균 키를 추정한다. 양측 95% 신뢰구간은 t분포를 사용한다. 표본표준편차는 ddof=1, 자유도는 표본 수 − 1이다. """
+
+""" 소문항
+01
+표본으로 주어진 키의 평균을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+같은 표본으로 전체 사람의 평균 키에 대한 양측 95% 신뢰구간을 구하시오. 아래쪽 경계인 하한을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+2번에서 구한 같은 신뢰구간의 위쪽 경계인 상한을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/6af78e37cb.csv')
+
+# print(df)
+
+mean = df['height'].mean()
+print(round(mean, 3))
+
+# print(dir(scipy.stats))
+# import scipy.stats
+# print([x for x in dir(scipy.stats) if 'interval' in x])
+
+from scipy import stats
+
+lower, upper = stats.t.interval(confidence=0.95, df = len(df['height'])-1)
+print(round(lower, 3), round(upper, 3), sep='\n')
+
+# print(help(stats.t.interval))
+print(help(stats.t))
+
+""" 제3유형
+학과와 성별 분포
+학과를 행, 성별을 열로 두고 각 칸에 학생 수를 적은 교차표로 카이제곱 독립성 검정을 한다. 기대빈도는 두 변수가 서로 관련 없다고 가정할 때 각 칸에 예상되는 학생 수이다. """
+
+""" 소문항
+01
+이 교차표로 수행한 카이제곱 검정의 자유도를 쓰시오.정수
+·
+5점
+
+
+02
+같은 검정에서 구한 기대빈도 표의 값 중 가장 작은 값을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+같은 검정 결과로 관련성의 크기인 Cramer's V를 구하시오. 계산식은 sqrt(chi2 / (n × (min(r, c) − 1)))이다. chi2는 검정통계량, n은 전체 인원 수, r과 c는 교차표의 행 수와 열 수이다.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/f5dcaf491e.csv')
+
+# print(df)
+
+table = pd.crosstab(df['학과'], df['성별'])
+# print(table)
+
+# print(help(pd.crosstab))
+
+from scipy.stats import chi2_contingency
+
+res = chi2_contingency(table)
+# print(res)
+
+print(res.dof, (round(res.expected_freq.min(), 3)), sep='\n')
+
+import numpy as np
+answer = np.sqrt(res.statistic / (n * (min(r, c) - 1)))
+print(round(answer, 3))
+
+# print(help(chi2_contingency))
