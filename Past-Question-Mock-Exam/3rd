@@ -1,0 +1,103 @@
+""" 제3유형
+투약 전후 측정값
+같은 사람의 투약 전과 후의 측정값이 한 행에 함께 있다. 투약 이후 측정값이 달라졌는지 비교한다. """
+
+""" 소문항
+01
+사람마다 투약후 − 투약전의 차이를 구하고, 전체 차이의 평균을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+1번과 같이 투약후, 투약전 순서로 놓고 대응표본 양측 t-검정을 하시오. 귀무가설은 두 시점의 평균 차이가 0이라는 것이다. 검정통계량을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+2번에서 수행한 대응표본 양측 t-검정의 p-value를 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/3d644bc726.csv')
+df['diff'] = df['투약후'] - df['투약전']
+mean = df['diff'].mean()
+print(round(mean, 3))
+
+# print(df)
+# print(df.isna().sum())
+
+from scipy.stats import ttest_rel
+
+res = ttest_rel(df['투약후'], df['투약전'], alternative='two-sided')
+print(round(res.statistic, 3), round(res.pvalue, 3), sep='\n')
+
+# print(help(ttest_rel))
+# print(help(print))
+
+""" 제3유형
+학과별 성별 분포
+학과와 성별에 따라 학생 수가 어떻게 나뉘는지 살펴본다. """
+
+""" 소문항
+01
+학과별로 남학생과 여학생 수를 따로 세어 교차표를 만드시오. 학생 수가 가장 많은 칸에는 몇 명이 있는가?정수
+·
+5점
+
+
+02
+1번의 교차표로 학과와 성별이 독립인지 카이제곱 독립성 검정을 하고, 검정통계량을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+2번의 카이제곱 독립성 검정에서 p-value를 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/c50541f983.csv')
+
+# print(df)
+
+index = df['학과']
+columns = df['성별']
+
+tab = pd.crosstab(index, columns)
+
+# print(help(pd.crosstab))
+import scipy.stats
+
+# print([x for x in dir(scipy.stats) if 'chi' in x])
+
+# 오류 발생 코드
+# print([x for x in dir(scipy.stats) if x.str.__contains__('chi')])
+
+# print(dir(str))
+from scipy.stats import chi2_contingency
+
+# print(tab)
+print(tab.values.max())
+res = chi2_contingency(tab)
+print(round(res.statistic, 3), round(res.pvalue, 3), sep='\n')
+# print(res.expected_freq)
+
+# print(help(chi2_contingency))
+# from scipy.stats import chisquare
+# print(help(chisquare))
+
+# Tip
+# 의학, 사회문화 분야를 다룰 때는, 코크란의 법칙에 대해서 생각을 해줘야 한다.
+# 2*2 표에 대해서 기대 빈도의 값이 5 이하인 셀이 20% 이상 있는 경우에는, 피셔의 정확검증을 활용한다.
+# 샘플 하나 하나로 인해서 카이제곱 분포 자체가 흔들리기 때문이다.
+# 그런 경우에는, statistic이 흔들리게 된다. 정확한 검증이 어려워진다.
+# 그래서, 샘플이 적어도 정확한 결과를 도출해주는 피셔의 정확검증을 활용해야 한다.
+# scipy.stats.fisher_exact
+# 범주를 합쳐주는 방법도 존재한다.
+# python에는 fisher_exact가 3*3 교차표에 대해서 지원이 되지 않는다.
