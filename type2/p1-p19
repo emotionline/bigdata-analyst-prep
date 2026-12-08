@@ -1,0 +1,297 @@
+# 001
+# subscribe는 정답(0: 미가입, 1: 가입), record_id는 행 식별자입니다.
+# train['subscribe']를 정답 y로 만들고, train에서 record_id와 subscribe를 제외한 모든 열을 입력 X로 만드세요.
+# X의 열 수, y의 행 수를 이 순서로 한 줄에 하나씩 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p01_train.csv')
+
+# print(train)
+
+y_train = train['subscribe']
+X_train = train.drop(columns = ['record_id', 'subscribe'])
+print(X_train.shape[1], y_train.shape[0], sep='\n')
+
+# 002
+# subscribe는 정답(0: 미가입, 1: 가입), record_id는 행 식별자입니다.
+# train의 행 수, 열 수, 전체 결측값(NaN) 개수를 이 순서로 한 줄에 하나씩 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p02_train.csv')
+
+y_trian = train['subscribe']
+X_train = train.drop(columns = 'subscribe', axis=1)
+
+print(train.shape[0], train.shape[1], train.isna().sum().sum(), sep='\n')
+
+# 003
+# subscribe는 정답(0: 미가입, 1: 가입), record_id는 행 식별자입니다.
+# train에서 record_id와 subscribe를 제외한 모든 열을 X로 만드세요.
+# CSV를 읽었을 때 X에서 숫자형(int·float)인 열의 개수, 문자형(object)인 열의 개수를 차례대로 한 줄씩 출력하세요.
+# 행 수나 서로 다른 값의 개수가 아니라 열 개수입니다. 열의 자료형은 바꾸지 마세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p03_train.csv')
+
+y_train = train['subscribe']
+X_train = train.drop(columns = ['record_id', 'subscribe'], axis=1)
+print(X_train.select_dtypes(include='number').shape[1], X_train.select_dtypes(include='object').shape[1], sep='\n')
+
+# 004
+# subscribe는 정답(0: 미가입, 1: 가입), record_id는 행 식별자입니다.
+# train의 subscribe에서 가장 많이 나온 값 하나를 모든 행의 예측값으로 사용하세요.
+# 이 예측값과 실제 subscribe가 일치하는 행의 비율(정확도)을 round(..., 4)로 출력하세요.
+# 이 문제에서는 학습용·검증용으로 나누지 않고 train 전체에서 계산합니다.
+
+import pandas as pd
+train = pd.read_csv('/data/p04_train.csv')
+
+y_train = train['subscribe']
+pred = train['subscribe'].mode()[0]
+
+ratio = (train['subscribe'] == pred).mean()
+print(round(ratio, 4))
+
+# 005
+# 가입 여부를 예측할 때 사용할 학습 자료와, 성능을 확인할 검증 자료를 나눕니다.
+# train에서 subscribe(가입 1, 미가입 0)를 정답 y로 두세요. record_id와 subscribe를 제외한 나머지 열이 입력 X입니다.
+# 입력 X와 정답 y의 같은 행이 함께 남도록 train_test_split으로 한 번에 나누세요. test_size=0.25, random_state=42를 쓰고 stratify는 사용하지 마세요.
+# 반환값은 X_train, X_valid, y_train, y_valid 순서입니다. 학습 입력의 행 수, 검증 입력의 행 수, 검증 정답의 평균을 각각 한 줄씩 출력하세요. 평균은 round(..., 4)를 사용하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/p05_train.csv')
+
+y_train = df['subscribe']
+X_train = df.drop(columns = ['record_id', 'subscribe'])
+
+from sklearn.model_selection import train_test_split
+
+X_train, X_valid, y_train, y_valid = train_test_split(X_train, y_train, test_size = 0.25, random_state=42)
+
+print(X_train.shape[0], X_valid.shape[0], round(y_valid.mean(), 4), sep="\n")
+
+# 006
+# subscribe는 정답(0: 미가입, 1: 가입), record_id는 행 식별자입니다.
+# y는 train['subscribe'], X는 train에서 record_id와 subscribe를 제외한 모든 열로 만드세요.
+# X와 y를 함께 train_test_split으로 학습용 75%, 검증용 25%로 나누세요.
+# test_size=0.25, random_state=42로 지정하고 X_train, X_valid, y_train, y_valid 순서로 받으세요.
+# 정답 비율을 유지하도록 stratify=y를 지정하세요.
+# X_train의 행 수, X_valid의 행 수, y_valid의 평균을 이 순서로 한 줄씩 출력하세요. 평균은 round(..., 4)를 사용하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/p06_train.csv')
+
+y_train = df['subscribe']
+X_train = df.drop(columns = ['record_id', 'subscribe'])
+
+from sklearn.model_selection import train_test_split
+
+X_train, X_valid, y_train, y_valid = train_test_split(X_train, y_train, test_size = 0.25, random_state = 42, stratify = y_train)
+
+print(X_train.shape[0], X_valid.shape[0], y_valid.mean(), sep='\n')
+
+# 007
+# train['income']의 결측값을 제외하고 중앙값을 구한 뒤, 그 값으로 income의 결측값을 채우세요.
+# 사용한 중앙값을 round(..., 4)로, 처리 후 income의 결측값 개수를 정수로 한 줄씩 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p07_train.csv')
+
+y_train = train['subscribe']
+
+median = train['income'].median()
+
+train['income'] = train['income'].fillna(median)
+
+print(round(median, 4), train['income'].isna().sum(), sep='\n')
+
+# 008
+# 결측값을 채우기 전 train['income']에서 평균과 중앙값을 각각 구하세요.
+# 원본 income을 각각 복사해 income_mean은 평균으로, income_median은 중앙값으로 결측값을 채우세요.
+# 대체 기준으로 사용한 평균, 중앙값을 이 순서로 round(..., 4)로 한 줄씩 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p08_train.csv')
+
+median = train['income'].median()
+mean = train['income'].mean()
+
+train['income_mean'] = train['income'].fillna(mean)
+train['income_median'] = train['income'].fillna(median)
+
+print(round(mean, 4), round(median, 4), sep='\n')
+
+# 009
+# train['channel']의 결측값을 문자열 'unknown'으로 채우세요.
+# 처리 후 channel에서 'unknown'인 행 수, channel에 남은 결측값 개수를 정수로 한 줄씩 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p09_train.csv')
+
+train['channel'] = train['channel'].fillna('unknown')
+
+cond = train['channel'] == 'unknown'
+
+print(cond.sum(), train['channel'].isna().sum(), sep='\n')
+
+# 010
+# train['income']의 -999는 실제 소득이 아니라 결측값을 나타냅니다. 먼저 NaN으로 바꾸세요.
+# NaN을 제외한 income의 중앙값을 구하고, 원래 결측값과 -999였던 값을 모두 그 중앙값으로 채우세요.
+# 사용한 중앙값, 처리 후 income의 최솟값을 이 순서로 round(..., 4)로 한 줄씩 출력하세요.
+
+import numpy as np
+import pandas as pd
+train = pd.read_csv('/data/p10_train.csv')
+
+train['income'] = train['income'].replace(-999, np.nan)
+
+median = train['income'].median()
+train['income'] = train['income'].fillna(median)
+# print(train['income'].isna().sum())
+
+print(round(median, 4), round(train['income'].min(), 4), sep='\n')
+
+# 011
+# 결측값을 채우기 전 train에서 지역(region)별 income 중앙값과 전체 income 중앙값을 구하세요.
+# income의 결측값은 같은 지역의 중앙값으로 채우고, 지역 중앙값을 구할 수 없는 행만 전체 중앙값으로 채우세요.
+# 처리 후 income의 결측값 개수, income의 평균을 이 순서로 한 줄씩 출력하세요. 평균은 round(..., 4)를 사용하세요.
+
+import pandas as pd
+df = pd.read_csv('/data/p11_train.csv')
+
+median = df.groupby('region')['income'].transform('median')
+median_all = df['income'].median()
+
+df['income'] = df['income'].fillna(median).fillna(median_all)
+print(df['income'].isna().sum(), round(df['income'].mean(), 4), sep='\n')
+
+# 012
+# train['income']의 문자열에서 쉼표를 제거하고 숫자로 변환하세요.
+# 변환한 income의 평균을 round(..., 4)로 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p12_train.csv')
+
+# print(train['income'])
+
+train['income'] = train['income'].str.replace(',', '')
+# print(train['income'])
+# print(train['income'].isna().sum())
+train['income'] = train['income'].astype(float)
+print(round(train['income'].mean(), 4))
+
+# 013
+# train['region']의 앞뒤 공백을 제거하고 소문자로 바꾸세요.
+# 중복을 제거한 지역 이름을 오름차순으로 정렬한 파이썬 리스트로 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p13_train.csv')
+
+train = train.dropna(subset='region')
+
+train['region'] = train['region'].str.strip()
+answer = train['region'].drop_duplicates().str.casefold().sort_values(ascending=True)
+
+print(answer.tolist())
+
+# 014
+# subscribe는 정답(0: 미가입, 1: 가입), record_id는 행 식별자입니다.
+# train에서 record_id와 subscribe를 제외한 모든 열을 X로 만드세요.
+# X의 문자 열을 pd.get_dummies(..., dtype=int, drop_first=False)로 원핫 인코딩하세요.
+# 변환한 X의 열 수, 'region_'으로 시작하는 열 이름 리스트를 한 줄씩 출력하세요. 리스트는 변환된 열 순서를 유지하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p14_train.csv')
+
+y_train = train['subscribe']
+X_train = train.drop(columns = ['record_id', 'subscribe'])
+
+X_train = pd.get_dummies(X_train, dtype=int, drop_first=False)
+answer = [i for i in X_train.columns if i.startswith('region_')]
+
+print(X_train.shape[1], answer)
+
+# 015
+# 새 지역의 고객이 섞인 test를 예측에 사용할 수 있도록, 두 자료의 입력 열을 같은 순서로 맞춥니다. train은 학습 자료이고 test는 정답 없는 최종 예측 자료입니다. 검증 자료로 다시 나누지 마세요.
+# 1. train에서 record_id와 정답 subscribe를 뺀 표를 X로 만드세요. test에서 record_id만 뺀 표가 X_test입니다.
+# 2. 각 표의 문자 열을 pd.get_dummies(..., dtype=int, drop_first=False)로 원핫 인코딩하세요. X_test는 X의 열 이름과 순서에 맞추고, 빠진 열은 0으로 채우세요. test에만 생긴 열은 남기지 마세요.
+# 3. 열을 맞춘 결과를 한 줄씩 출력하세요. 순서는 X와 X_test의 열 이름과 순서가 같은지(True/False), X_test의 행 수, X_test에 region_Jeju 열이 있는지(True/False)입니다.
+
+import pandas as pd
+train = pd.read_csv('/data/p15_train.csv')
+test = pd.read_csv('/data/p15_test.csv')
+
+X = train.drop(columns = ['record_id', 'subscribe'])
+X_test = test.drop(columns = 'record_id')
+
+X = pd.get_dummies(X, dtype=int, drop_first=False)
+X_test = pd.get_dummies(X_test, dtype=int, drop_first=False)
+
+X_test = X_test.reindex(columns = X.columns, fill_value=0)
+print(X.columns.equals(X_test.columns), X_test.shape[0], 'region_Jeju' in X.columns, sep='\n')
+
+# 016
+# train['age']에서 0보다 작은 값만 NaN으로 바꾸세요. 0 이상의 나이는 그대로 둡니다.
+# 음수를 바꾼 뒤, 결측값을 제외한 age의 중앙값을 구해 age의 모든 결측값을 채우세요.
+# 처리 후 age의 최솟값, age의 결측값 개수를 이 순서로 한 줄씩 출력하세요. 행은 삭제하지 마세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p16_train.csv')
+
+import numpy as np
+train.loc[train['age'] < 0, 'age'] = np.nan
+train['age'] = train['age'].fillna(train['age'].median())
+
+print(train['age'].min(), train['age'].isna().sum(), sep="\n")
+
+# 017
+# 처리 전 train['income']에서 Q1=25% 분위수, Q3=75% 분위수를 구하고 IQR=Q3-Q1을 계산하세요.
+# income을 하한 Q1-1.5*IQR, 상한 Q3+1.5*IQR로 clip하세요. 범위 밖의 값을 경계값으로 바꾸고 행은 삭제하지 마세요.
+# 계산한 상한, 처리 후 income의 최댓값을 이 순서로 round(..., 4)로 한 줄씩 출력하세요.
+
+# 분위수는 pandas의 기본 선형 보간(interpolation='linear')을 사용하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p17_train.csv')
+
+IQR = train['income'].quantile(0.75) - train['income'].quantile(0.25)
+
+
+import numpy as np
+
+lower = train['income'].quantile(0.25)- 1.5 * IQR
+upper = train['income'].quantile(0.75)+ 1.5 * IQR
+
+train['income'] = train['income'].clip(lower, upper)
+
+print(round(upper, 4))
+print(round(train['income'].max(), 4))
+
+# 018
+# 이 문제에서는 train을 처리합니다. joined_at을 날짜로 바꾸고 월(1~12)을 joined_month 열에 저장하세요.
+# 지점 정보는 '/data/p18_branches.csv'를 pd.read_csv로 읽어 branches로 만드세요.
+# train에 branches의 branch_size를 branch_id 기준 왼쪽 병합으로 붙이세요. train의 모든 행과 순서를 유지하세요.
+# 병합 후 train 행 수, branch_size의 결측값 개수, joined_month의 최솟값을 정수로 한 줄씩 출력하세요.
+
+import pandas as pd
+train = pd.read_csv('/data/p18_train.csv')
+test = pd.read_csv('/data/p18_test.csv')
+
+# print(train.info())
+
+train['joined_at'] = pd.to_datetime(train['joined_at'])
+train['joined_month'] = train['joined_at'].dt.month
+
+branches = pd.read_csv('/data/p18_branches.csv')
+
+# print(branches.info())
+
+train = pd.merge(
+    train,
+    branches[['branch_id', 'branch_size']],
+    on = 'branch_id',
+    how = 'left',
+    sort = False
+)
+
+print(train.shape[0], train['branch_size'].isna().sum(), train['joined_month'].min(), sep="\n")
