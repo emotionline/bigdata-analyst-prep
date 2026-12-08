@@ -1,0 +1,92 @@
+""" 제3유형
+어류의 길이
+물고기의 키가 평균 30cm인지 살펴본다. height에는 '33.74cm'처럼 숫자 뒤에 cm가 붙어 있다. """
+""" 소문항
+01
+전체 height에서 단위 cm를 떼어 실수로 바꾸시오. 바꾼 키의 평균을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+1번에서 변환한 전체 키를 사용하시오. 모집단 평균이 30cm라는 귀무가설을 일표본 양측 t-검정으로 검정하고, 검정통계량을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+2번의 같은 검정에서 p-value를 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/b2b83310b0.csv')
+
+from scipy.stats import ttest_1samp
+
+df['height'] = df['height'].str.replace("cm", "").astype('float')
+# print(df['height'])
+# print(df.info())
+mean = df['height'].mean()
+print(round(mean, 3))
+
+res = ttest_1samp(df['height'], popmean=30, alternative='two-sided')
+
+# print(res)
+print(round(res.statistic, 3), round(res.pvalue, 3), sep='\n')
+
+# print(dir(str))
+# print(help(str.replace))
+# print(help(ttest_1samp))
+
+""" 제3유형
+두 집단의 RPM
+두 집단의 엔진 회전수(rpm)를 비교한다. group이 A인 행이 첫 집단, B인 행이 두 번째 집단이다. """
+
+""" 소문항
+01
+두 집단의 rpm 분산이 같은지 집단 중앙값을 기준으로 하는 Levene 검정으로 확인하시오. 이 검정의 p-value를 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+같은 두 집단의 rpm 평균을 A, B 순서로 비교하시오. 1번의 결과에 관계없이 두 집단의 분산이 같다고 가정하지 않는 Welch 독립표본 양측 t-검정을 사용한다. 검정통계량을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+2번의 Welch 검정에서 p-value를 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/84637e73a6.csv')
+
+# import scipy.stats
+# print(dir(scipy.stats))
+
+# print(df)
+# print(df['group'].value_counts())
+
+cond_A = df['group'] == 'A'
+cond_B = df['group'] == 'B'
+
+A = df[cond_A]
+B = df[cond_B]
+
+from scipy.stats import levene, ttest_ind
+
+res = levene(A['rpm'], B['rpm'], center='median')
+# print(res)
+print(round(res.statistic, 3), round(res.pvalue, 3), sep='\n')
+
+ult = ttest_ind(A['rpm'], B['rpm'], equal_var=False)
+# print(ult)
+print(round(ult.statistic, 3), round(ult.pvalue, 3), sep='\n')
+
+print(help(levene))
+print(help(ttest_ind))
