@@ -1,0 +1,91 @@
+""" 제3유형
+세 집단의 측정 결과
+세 집단의 측정값(value) 분포를 비교한다. ID는 개인 번호가 아니라 같은 집단을 구분하는 값이다. """
+
+""" 소문항
+01
+전체 자료에서 측정 집단을 나타내는 ID는 몇 종류인가?정수
+·
+5점
+
+
+02
+1번에서 나눈 집단의 value로 Kruskal-Wallis 검정을 하고 검정통계량을 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+2번에서 수행한 같은 검정의 p-value를 쓰시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+df = pd.read_csv('/data/56b44afa04.csv')
+
+# print(df)
+
+print(df['ID'].nunique())
+
+from scipy.stats import kruskal
+import scipy.stats
+# print([x for x in dir(scipy.stats) if 'kruskal' in x])
+# print(help(scipy.stats.kruskal))
+
+A = df['ID'] == 'A'
+B = df['ID'] == 'B'
+C = df['ID'] == 'C'
+
+A = df[A]
+B = df[B]
+C = df[C]
+
+res = kruskal(A['value'], B['value'], C['value'])
+print(round(res.statistic, 3), round(res.pvalue, 3), sep='\n')
+
+""" 제3유형
+나이·콜레스테롤과 체중 """
+
+""" 소문항
+01
+weight(체중)를 예측할 값인 종속변수로, age(나이)와 Cholesterol(콜레스테롤)을 설명에 사용할 독립변수로 정하시오. 전체 데이터로 상수항(절편)을 포함한 다중선형회귀를 최소제곱법(OLS)으로 학습하시오. age 회귀계수를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+1번 모형에서 Cholesterol 회귀계수의 p-value를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+1번 모형에서 age=55, Cholesterol=72.6을 넣었을 때의 weight 예측값을 구하시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+df = pd.read_csv('/data/3579f8f3d8.csv')
+
+import statsmodels.formula.api as smf
+formula = "weight ~ age + Cholesterol"
+
+# print(df)
+
+model = smf.ols(formula=formula, data=df).fit()
+print(round(model.params['age'], 3))
+print(round(model.pvalues['Cholesterol'], 3))
+
+new_data = pd.DataFrame({
+    'age': [55],
+    'Cholesterol': [72.6]
+})
+
+answer = model.predict(new_data)
+print(round(answer.iloc[0], 3))
+
+# import statsmodels
+# print(help(statsmodels.formula.api))
+# print(help(model))
+# print(help(RegressionResults))
+# print(help(pd.DataFrame))
