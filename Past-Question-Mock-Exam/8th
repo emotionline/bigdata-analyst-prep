@@ -1,0 +1,265 @@
+""" 제1유형
+국가별 맥주 소비량
+대륙, 국가명, 소비량 열을 사용한다. """
+
+""" 소문항
+01
+국가가 10개 이상인 대륙만 비교하시오. 대륙마다 맥주 소비량의 90백분위수에서 중앙값을 뺀 값을 구하고, 그 차이가 가장 큰 대륙명을 쓰시오. 동률은 없다.문자열
+·
+3점
+
+
+02
+1번에서 고른 대륙의 맥주 소비량 90백분위수에서 중앙값을 뺀 값을 쓰시오.반올림하여 소수점 첫째 자리
+·
+3점
+
+
+03
+1번에서 고른 대륙의 국가 중 맥주 소비량이 가장 큰 국가명을 쓰시오. 동률은 없다.문자열
+·
+4점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/0d0095dc3f.csv')
+
+# print(df)
+# print(df['대륙'].value_counts()) # 48, 44, 41, 18, 14, 12
+
+result = df.groupby('대륙')['소비량'].agg(
+    q90_median = lambda x : x.quantile(0.9)-x.median(),
+).reset_index()
+
+# print(result)
+
+print(result.sort_values(by='q90_median', ascending=False)['대륙'].iloc[0])
+
+# print(help(pd.DataFrame.agg))
+
+print(round(result['q90_median'].max(), 1))
+
+cond = df['대륙'] == 'Oceania'
+df = df[cond]
+# print(df.sort_values(by='소비량', ascending=False))
+print(df.sort_values(by='소비량', ascending=False)['국가명'].iloc[0])
+
+""" 제1유형
+방문 목적별 외국인 방문자
+행마다 관광·방문·유학연수·취업·기타를 더한 값이 전체 방문자 수이다. 비율은 백분율로 바꾸지 않는다. """
+
+""" 소문항
+01
+각 행의 전체 방문자 수를 구하고, 이 값들의 75백분위수를 구하시오. 전체 방문자 수가 그 기준 이상인 행만 비교하시오. 관광 방문자가 차지하는 비율(관광 방문자 수 / 그 행의 전체 방문자 수)이 가장 큰 행의 국가명을 공백 없이 쓰시오. 동률은 없다.문자열
+·
+3점
+
+
+02
+1번에서 고른 행의 관광 비율을 쓰시오.반올림하여 소수점 셋째 자리
+·
+3점
+
+
+03
+전체 자료에서 취업 방문자 수를 같은 행의 전체 방문자 수로 나눈 비율이 가장 큰 행을 고르시오. 동률은 없다. 이 행의 취업 방문자 수와 1번에서 고른 행의 취업 방문자 수를 더하시오.정수
+·
+4점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/a1b61a0ea4.csv')
+
+# print(df)
+
+# transform 으로 df['sum'] 을 만들고자 했는데, 'AssertionError'
+df['sum'] = df['관광'] + df['방문'] + daf['유학연수'] + df['취업'] + df['기타']
+print(df['sum'])
+q75 = df['sum'].quantile(0.75)
+
+cond = df['sum'] >= q75
+df = df[cond]
+df['ratio'] = df['관광'] / df['sum']
+print(df.sort_values(by='ratio', ascending=False)['국가'].iloc[0])
+
+# print(help(pd.DataFrame.transform))
+
+cond = df['국가'] == '태  국'
+answer_2 = df[cond]
+print(round(answer_2['ratio'], 3))
+
+df = pd.read_csv('/data/a1b61a0ea4.csv')
+df['sum'] = df['관광'] + df['방문'] + df['유학연수'] + df['취업'] + df['기타']
+df['3Ratio'] = df['취업'] / df['sum']
+result_3 = df.sort_values(by='3Ratio', ascending=False)['국가'].iloc[0]
+print(result_3, "result_3")
+
+cond2 = df['국가'] == result_3
+cond3 = df['국가'] == '태  국'
+
+res = df[cond2]
+tha = df[cond3]
+print("중간 점검 :", res, tha, sep="\n")
+
+# answer_3 = res['취업'] + tha['취업']
+answer_3 = int(res['취업'])+int(tha['취업'])
+print("answer_3 :", answer_3, sep='\n')
+
+# print(df.info())
+
+""" 문제 · 회귀
+기상 자료의 수치형 목표값
+
+기상 관측 자료로 Y의 값을 예측하시오.
+
+평가 기준
+RMSE
+낮을수록 좋음 """
+
+import pandas as pd
+from sklearn.metrics import root_mean_squared_error
+import lightgbm as lgb # lightgbm을 사용하므로, 결측치에 대한 처리는 필요없다.
+from sklearn.model_selection import train_test_split
+
+train = pd.read_csv('/data/6bed8e3eea_train.csv')
+test = pd.read_csv('/data/fe13506547_test.csv')
+
+# print(train, test) # lightgbm 오류 발생하게 할 수 있는 파일이 있는지만 확인한다.
+
+# print(train.shape, test.shape) # 데이터 모양 확인 (2635, 13) (1299, 12)
+
+y = train['Y'] # 데이터 분리
+X = train.drop(columns=['Y']) # 데이터 분리
+
+concat = pd.concat([X, test])
+cat_cols = concat.select_dtypes(include='object').columns
+
+for cols in cat_cols:
+    concat[cols] = concat[cols].astype('category')
+
+# print(concat.info())
+
+X = concat[:len(X)]
+test = concat[len(X):]
+
+# print(train.isna().sum(), test.isna().sum()) # 결측치 확인
+# train C4 5, Pressure 2 (object, float64)
+# test Pressure 1 (float64)
+
+# print(train.info(), test.info()) # 데이터 Dtype 확인
+
+X_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2, random_state=42)
+print(X_train.shape, y_train.shape, X_valid.shape, y_valid.shape)
+
+# print(dir(lgb))
+model = lgb.LGBMRegressor()
+model.fit(X_train, y_train)
+pred = model.predict(X_valid)
+result = root_mean_squared_error(y_valid, pred)
+print(result)
+
+model.fit(X, y)
+pred = model.predict(test)
+submit = pd.DataFrame({
+    'pred' : pred
+})
+
+submit.to_csv("result.csv", index=False)
+
+""" 제3유형
+두 집단의 측정값
+Y=0인 행과 Y=1인 행으로 나누어 X1을 비교하시오. 표본분산은 ddof=1로 계산하시오.
+
+평균 차이 검정은 두 집단의 분산이 같다고 가정한 독립표본 양측 t-검정이다. """
+
+""" 소문항
+01
+두 집단 X1의 표본분산 중 큰 값을 작은 값으로 나눈 분산비를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+두 집단의 합동분산 추정량을 구하시오. 합동분산 = ((n0 - 1) * v0 + (n1 - 1) * v1) / (n0 + n1 - 2)이다. n0·n1은 Y=0·Y=1 집단의 행 수, v0·v1은 각 집단 X1의 표본분산이다.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+등분산을 가정한 독립표본 t-검정의 p-value를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/233786e8d4.csv')
+
+# print(df)
+
+A = df['Y'] == 0
+B = df['Y'] == 1
+
+A = df[A]
+B = df[B]
+
+v_0 = A['X1'].var(ddof=1)
+v_1 = B['X1'].var(ddof=1)
+
+answer = v_0/v_1 if v_0 >= v_1 else v_1/v_0
+print(round(answer, 3))
+
+n_0 = len(A)
+n_1 = len(B)
+
+answer_2 = ((n_0-1)*v_0 + (n_1-1)*v_1) / (n_0+n_1-2)
+print(round(answer_2, 3))
+
+from scipy.stats import ttest_ind
+res = ttest_ind(A['X1'], B['X1'], equal_var=True, alternative='two-sided')
+print(round(res.pvalue, 3))
+
+# print(help(ttest_ind))
+
+""" 제3유형
+신체 특성과 지능지수 """
+
+""" 소문항
+01
+종속변수는 PIQ(동작성 지능지수), 독립변수는 Brain(뇌 크기 지표), Height(키), Weight(체중)이다. 전체 데이터로 상수항(절편)을 포함한 다중선형회귀를 최소제곱법(OLS)으로 학습하시오. Brain 회귀계수를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+1번 모형에서 설명력을 나타내는 결정계수(R-squared)를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+1번 모형에서 Brain=90, Height=70, Weight=150일 때 PIQ 예측값을 구하시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/68fd6d7ef2.csv')
+
+# print(df)
+
+formula = "PIQ ~ Brain + Height + Weight"
+
+import statsmodels.formula.api as smf
+model = smf.ols(formula=formula, data=df).fit()
+
+print(round(model.params['Brain'], 3))
+print(round(model.rsquared, 3))
+
+new_data = pd.DataFrame({
+    'Brain': [90],
+    'Height': [70],
+    'Weight': [150]
+})
+
+pred = model.predict(new_data)
+print(round(pred.iloc[0], 3))
