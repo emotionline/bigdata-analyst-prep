@@ -1,0 +1,301 @@
+""" 제1유형
+수치형 관측값의 분포
+var_1~var_12의 관측값을 사용한다. 행별 계산에는 그 행의 12개 값이, 열별 계산에는 같은 열의 전체 행이 들어간다. """
+
+""" 소문항
+01
+행마다 열 12개의 평균과 표본표준편차(ddof=1)를 구하시오. 행별 표준편차 전체의 중앙값을 구하고, 행 평균이 0보다 크면서 행 표준편차가 이 중앙값 이상인 행 수를 쓰시오.정수
+·
+3점
+
+
+02
+1번의 행 조건을 적용하지 않는다. 전체 행에서 각 열의 평균을 구해 평균이 0보다 큰 열만 고르시오. 고른 열마다 75백분위수 − 25백분위수를 구하고, 이 차이가 가장 큰 열 이름을 쓰시오.문자열
+·
+3점
+
+
+03
+1번에서 계산한 행 평균이 0보다 큰 행을 사용하시오. 행 표준편차로는 제한하지 않는다. 고른 행에서 2번으로 찾은 열의 평균을 쓰시오.반올림하여 소수점 셋째 자리
+·
+4점 """
+
+import pandas as pd
+df = pd.read_csv('/data/7a5dc7a081.csv')
+
+# print(df)
+
+mean = df.mean(axis=1)
+std = df.std(ddof=1, axis=1)
+median = std.median()
+
+# print(mean, std, median, sep='\n')
+
+cond1 = mean > 0
+cond2 = std >= median
+# print(cond1.sum(), cond2.sum(), sep='\n')
+print("1 :", (cond1 & cond2).sum())
+
+# 2번 문항
+
+result = df.mean(axis=0)
+cond3 = result > 0
+result = result[cond3]
+# print(result.index)
+cols = result.index
+result = df[cols]
+# print(result)
+q75 = result.quantile(0.75)
+q25 = result.quantile(0.25)
+diff = q75 - q25
+print("2 :", diff.idxmax())
+
+# 3번 문항
+
+cond1 = mean > 0
+df = df[cond1]
+# print(df)
+
+answer = df['var_1'].mean()
+print("3 :", round(answer, 3))
+
+""" 문제 · 회귀
+카드 이용금액
+
+카드 이용금액을 예측하시오.
+
+평가 기준
+RMSE
+낮을수록 좋음 """
+
+import pandas as pd
+
+train = pd.read_csv('/data/c0ba3cd3dd_train.csv')
+test = pd.read_csv('/data/c5e5295f0e_test.csv')
+
+# print(train.isna().sum(), test.isna().sum())
+# train : 업종명 object 21, 이용건수 float64 1
+# test : 업종명 object 13, 이용건수 float64 2
+
+# print(train.info(), test.info())
+# print(train.shape, test.shape)
+# dtypes: float64(1), int64(2), object(4)
+# (1436, 8) (809, 7)
+
+y = train['이용금액']
+# print(y.skew()) # # 2.8852061772139233
+# print(train['이용건수'].skew()) 3.6469714265213344
+# print(train['이용건수'].unique())
+# print(train['이용건수'].value_counts())
+train = train.drop(columns=['ID', '이용금액'])
+test = test.drop(columns=['ID'])
+
+cat_cols = train.select_dtypes(exclude='number')
+num_cols = train.select_dtypes(include='number')
+
+# print(train['업종명'].nunique()) #15
+# print(test['업종명'].nunique()) #15
+# print(train['이용건수'].value_counts())
+# print(test['이용건수'].value_counts())
+
+# 질문 : 어떤 값으로 채우는 게 바람직할지에 대해서 알아보고 싶은데, 이 과정을 도울 수 있는 것이 무엇이 있을까?
+
+# print(train['이용건수'].median()) # 4734
+# print(test['이용건수'].median()) # 5055
+# print(train['업종명'].mode()[0]) # 슈퍼마켓
+# print(test['업종명'].mode()[0]) # 한식 음식점업
+
+train['이용건수'] = train['이용건수'].fillna(train['이용건수'].median())
+test['이용건수'] = test['이용건수'].fillna(train['이용건수'].median())
+train['업종명'] = train['업종명'].fillna('Unknown')
+test['업종명'] = train['업종명'].fillna('Unknown')
+
+concat = pd.concat([train, test])
+concat = pd.get_dummies(concat)
+# print(train.shape, test.shape, concat.shape)
+# print(concat)
+
+X = concat[:len(train)]
+test = concat[len(train):]
+# print(help(pd.DataFrame.reindex))
+# print(X.shape, train.shape, test.shape)
+
+from sklearn.model_selection import train_test_split
+X_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2, random_state=42)
+import numpy as np
+y_train_log = np.log1p(y_train)
+# 회귀를 할 때는 stratify = y를 사용하지 않았던 것 같습니다.
+
+# from sklearn.ensemble import RandomForestRegressor
+# model = RandomForestRegressor(n_estimators= 150, max_depth=5, min_samples_split = 3, min_samples_leaf= 3, random_state=42)
+# model.fit(X_train, y_train_log)
+# pred = model.predict(X_valid)
+# pred = np.expm1(pred)
+
+# import sklearn.metrics
+# print([x for x in dir(sklearn.metrics) if 'error' in x or 'mean' in x])
+
+from sklearn.metrics import root_mean_squared_error
+# # print(help(root_mean_squared_error))
+# result = root_mean_squared_error(y_valid, pred)
+# print(result, "result")
+# print(help(RandomForestRegressor))
+
+# model.fit(X, y)
+# pred = model.predict(test)
+# submit = pd.DataFrame({
+#     'pred' : pred
+# })
+
+# submit.to_csv('result.csv', index=False)
+# print(help(pd.DataFrame.to_csv))
+
+# import xgboost
+# print([x for x in dir(xgboost)])
+
+import lightgbm as lgb
+
+real_model = lgb.LGBMRegressor()
+# real_model.fit(X_train, y_train_log)
+# pred_2 = real_model.predict(X_valid)
+# pred_2 = np.expm1(pred_2)
+# result_2 = root_mean_squared_error(y_valid, pred_2)
+# print(result_2, "result_2")
+
+y_log = np.log1p(y)
+real_model.fit(X, y_log)
+pred = real_model.predict(test)
+pred = np.expm1(pred)
+submit = pd.DataFrame({
+    'pred' : pred
+})
+
+submit.to_csv('result.csv', index=False)
+
+# from xgboost import XGBRegressor
+# last_model = XGBRegressor(n_estimators=10, random_state=42)
+# # print(help(XGBRegressor))
+# # n_estimators, max_depth, max_leaves
+# last_model.fit(X_train, y_train_log)
+# pred_1 = last_model.predict(X_valid)
+# pred_1 = np.expm1(pred_1)
+# result_1 = root_mean_squared_error(y_valid, pred_1)
+# print(result_1, "result_1")
+
+# y_log = np.log1p(y)
+# last_model.fit(X, y_log)
+# pred = last_model.predict(test)
+# pred = np.expm1(pred)
+# submit = pd.DataFrame({
+#     'pred' : pred
+# })
+
+# submit.to_csv('result.csv', index=False)
+
+# 416.87469801421213
+# 370.3587948410329
+# 성능 차이가 이 정도로 많이 난다고...?
+
+""" 제3유형
+Target의 선형회귀
+종속변수는 Target, 독립변수는 v1부터 v21까지의 모든 열이다.
+
+전체 데이터로 상수항(절편)을 포함한 다중선형회귀를 최소제곱법(OLS)으로 학습하시오. """
+
+""" 소문항
+01
+v1~v21 각각과 Target의 피어슨 상관계수를 구하시오. 그 절댓값이 가장 큰 변수명을 구하시오. 절대상관계수 동률은 없다.문자열
+·
+5점
+
+
+02
+회귀모형에서 v2 회귀계수를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+절편을 제외한 독립변수 p-value 중 가장 큰 값을 구하시오.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/35947d7d47.csv')
+cols = [f"v{i}" for i in range(1, 22)]
+# print(cols)
+formula = "Target ~ " + " + ".join(cols)
+
+import statsmodels.formula.api as smf
+model = smf.ols(formula=formula, data=df).fit()
+
+answer = df[cols].corrwith(df['Target'], method='pearson').abs()
+print(answer.idxmax())
+
+# pd.DataFrame.corrwith() 라는 메소드가 이 문제의 주요한 포인트였다.
+# (O) print(help(pd.DataFrame.corrwith))
+# (X) import scipy.stats 
+# (X) print(help(scipy.stats.pearsonr))
+
+print(round(model.params['v2'], 3))
+
+answer = model.pvalues.drop(index=['Intercept'])
+print(round(answer.max(), 3))
+# print(answer.shape)
+
+# print(help(max))
+
+""" 제3유형
+심장질환 분류 """
+
+""" 소문항
+01
+종속변수는 target(0/1), 독립변수는 age, chol, sex, thalach이다. 전체 데이터로 상수항(절편)을 포함한 로지스틱 회귀를 학습하시오. 규제 없이 최대우도로 적합하시오. 이 모형에서 나이가 한 살 증가할 때의 심장질환(target=1) 오즈비를 구하시오. 성별, 콜레스테롤, 최대 심박수는 같다고 가정한다.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+02
+1번 모형에서 독립변수를 포함한 모형과 상수항만 있는 모형을 비교하는 우도비 검정의 p-value를 구하시오.반올림하여 소수점 셋째 자리
+·
+5점
+
+
+03
+분류 성능도 같은 학습 데이터에서 계산하시오. target=1의 예측확률이 0.5 이상이면 1, 미만이면 0으로 분류한다. 1번 모형에서 전체 행 중 예측 분류값이 실제 target과 다른 행의 비율인 분류오류율을 구하시오. 백분율로 바꾸지 않는다.반올림하여 소수점 셋째 자리
+·
+5점 """
+
+import pandas as pd
+
+df = pd.read_csv('/data/1cdbe4435c.csv')
+
+import statsmodels.formula.api as smf
+formula = "target ~ age + chol + sex + thalach"
+
+model = smf.logit(formula = formula, data=df).fit(disp=False)
+
+import numpy as np
+
+answer_1 = np.exp(model.params['age'])
+print(round(answer_1, 3))
+
+# 2번 문제
+
+# print([x for x in dir(model) if 'll' in x])
+# print(model.llf)
+# print(model.llnull)
+# print(model.llr)
+print(round(model.llr_pvalue, 3))
+
+# 3번 문제
+
+pred = model.predict(df)
+# print(pred)
+answer = (pred >= 0.5).astype(int)
+# print(answer)
+cond = answer != df['target']
+# print(df['target'])
+# print(cond)
+print(round(cond.sum()/len(cond), 3))
